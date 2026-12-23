@@ -2,7 +2,7 @@ const  PAYSTACK_PUBLIC_KEY = 'pk_test_cffccd0b7e66737ab719614ae096dd2dd6e870d4';
 
 const DEPOSIT_KES = 500;
 const STORAGE_KEY = 'afyacare-bookings';
-const SUPABASE_URL = 'https://hocktidflgppoapbzme.supabase.co';
+const SUPABASE_URL = 'https://hocktiflgppoapbzme.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_HOd7Cbx87tTOi1K2VtVSuQ_lECYpi_R';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
