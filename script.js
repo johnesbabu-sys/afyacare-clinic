@@ -2,6 +2,10 @@ const  PAYSTACK_PUBLIC_KEY = 'pk_test_cffccd0b7e66737ab719614ae096dd2dd6e870d4';
 
 const DEPOSIT_KES = 500;
 const STORAGE_KEY = 'afyacare-bookings';
+const SUPABASE_URL = 'https://hocktidflgppoapbzme.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_HOd7Cbx87tTOi1K2VtVSuQ_lECYpi_R';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 
 const form = document.querySelector('#booking-form');
 const payButton = document.querySelector('#pay-button');
@@ -84,6 +88,25 @@ function saveBooking(details, paymentType) {
     console.error('Unable to save AfyaCare booking.', error);
     setPaymentError('Your booking was confirmed, but this browser could not save it. Please keep a note of your reference.');
   }
+  supabaseClient
+    .from('bookings')
+    .insert([
+      {
+        patient_name: booking.name,
+        phone: booking.phone,
+        email: booking.email,
+        service: booking.service,
+        appointment_date: booking.date,
+        appointment_time: booking.time,
+        notes: `Ref: ${booking.reference} | Type: ${booking.paymentType}`,
+        status: booking.paymentType === 'paystack' ? 'paid' : 'demo'
+      }
+    ])
+    .then(({ error }) => {
+      if (error) {
+        console.error('Supabase insert error:', error);
+      }
+    });
 
   showReceipt(booking);
   renderBookings();
