@@ -1,11 +1,13 @@
-const CACHE_NAME = 'afyacare-app-v1';
+const CACHE_NAME = 'afyacare-app-v2';
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
   './script.js',
   './manifest.json',
-  './icon-512.svg'
+  './icon-512.svg',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 function updateCache(request, response) {
