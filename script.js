@@ -4,7 +4,9 @@ const DEPOSIT_KES = 500;
 const STORAGE_KEY = 'afyacare-bookings';
 const SUPABASE_URL = 'https://hocktiflgpoapbzme.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_HOd7Cbx87tTOi1K2VtVSuQ_lECYpi_R';
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabaseClient = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
 
 
 const form = document.querySelector('#booking-form');
@@ -88,25 +90,29 @@ function saveBooking(details, paymentType) {
     console.error('Unable to save AfyaCare booking.', error);
     setPaymentError('Your booking was confirmed, but this browser could not save it. Please keep a note of your reference.');
   }
-  supabaseClient
-    .from('bookings')
-    .insert([
-      {
-        patient_name: booking.name,
-        phone: booking.phone,
-        email: booking.email,
-        service: booking.service,
-        appointment_date: booking.date,
-        appointment_time: booking.time,
-        notes: `Ref: ${booking.reference} | Type: ${booking.paymentType}`,
-        status: booking.paymentType === 'paystack' ? 'paid' : 'demo'
-      }
-    ])
-    .then(({ error }) => {
-      if (error) {
-        console.error('Supabase insert error:', error);
-      }
-    });
+  if (supabaseClient) {
+    supabaseClient
+      .from('bookings')
+      .insert([
+        {
+          patient_name: booking.name,
+          phone: booking.phone,
+          email: booking.email,
+          service: booking.service,
+          appointment_date: booking.date,
+          appointment_time: booking.time,
+          notes: `Ref: ${booking.reference} | Type: ${booking.paymentType}`,
+          status: booking.paymentType === 'paystack' ? 'paid' : 'demo'
+        }
+      ])
+      .then(({ error }) => {
+        if (error) {
+          console.error('Supabase insert error:', error);
+        }
+      });
+  } else {
+    console.warn('Supabase is unavailable; the booking was saved only in this browser.');
+  }
 
   showReceipt(booking);
   renderBookings();
@@ -255,3 +261,8 @@ document.querySelector('#book-another').addEventListener('click', () => {
 });
 
 renderBookings();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js')
+    .catch((error) => console.error('Unable to register the AfyaCare service worker.', error));
+}
