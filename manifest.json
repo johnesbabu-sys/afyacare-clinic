@@ -1,0 +1,8 @@
+{
+  "name": "AfyaCare Clinic",
+  "short_name": "AfyaCare",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#087e78"
+}
