@@ -8,6 +8,14 @@ const APP_SHELL = [
   './icon-512.svg'
 ];
 
+function updateCache(request, response) {
+  return caches.open(CACHE_NAME)
+    .then((cache) => cache.put(request, response.clone()))
+    .catch((error) => {
+      console.error('Unable to update the AfyaCare offline cache.', error);
+    });
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -38,11 +46,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok) {
-            const responseCopy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, responseCopy));
-          }
-          return response;
+          return response.ok ? updateCache(request, response).then(() => response) : response;
         })
         .catch(async () => (await caches.match(request)) || caches.match('./index.html'))
     );
@@ -54,13 +58,9 @@ self.addEventListener('fetch', (event) => {
       caches.match(request).then((cachedResponse) => {
         if (cachedResponse) return cachedResponse;
 
-        return fetch(request).then((response) => {
-          if (response.ok) {
-            const responseCopy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, responseCopy));
-          }
-          return response;
-        });
+        return fetch(request).then((response) => (
+          response.ok ? updateCache(request, response).then(() => response) : response
+        ));
       })
     );
   }
