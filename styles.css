@@ -271,6 +271,15 @@ button, a {
     padding-bottom: 70px;
   }
 
+  #voiceflow-chat,
+  .vfrc-widget--launcher,
+  div[id^="voiceflow"] {
+    position: fixed !important;
+    bottom: 84px !important;
+    right: 16px !important;
+    z-index: 9999 !important;
+  }
+
   .mobile-bottom-nav {
     display: flex;
     justify-content: space-around;

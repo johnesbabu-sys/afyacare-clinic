@@ -1,4 +1,4 @@
-const CACHE_NAME = 'afyacare-app-v2';
+const CACHE_NAME = 'afyacare-app-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -46,11 +46,16 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(new Request(request, { cache: 'no-cache' }))
         .then((response) => {
           return response.ok ? updateCache(request, response).then(() => response) : response;
         })
-        .catch(async () => (await caches.match(request)) || caches.match('./index.html'))
+        .catch(async (error) => {
+          console.warn('Network unavailable; serving the cached app page.', error);
+          const cachedPage = (await caches.match(request)) || (await caches.match('./index.html'));
+          if (cachedPage) return cachedPage;
+          throw error;
+        })
     );
     return;
   }
